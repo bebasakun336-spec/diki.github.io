@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Scientific</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Kalkulator -->
+    <div class="calculator">
+      <input type="text" class="display" id="display" disabled>
+      <div class="buttons">
+        <!-- Baris 1 -->
+        <button onclick="clearDisplay()" class="op">C</button>
+        <button onclick="backspace()">⌫</button>
+        <button onclick="append('(')">(</button>
+        <button onclick="append(')')">)</button>
+        <button onclick="append('pi')">π</button>
+        <button onclick="append('e')">e</button>
+
+        <!-- Baris 2 -->
+        <button onclick="func('sin')" class="fn">sin</button>
+        <button onclick="func('cos')" class="fn">cos</button>
+        <button onclick="func('tan')" class="fn">tan</button>
+        <button onclick="func('asin')" class="fn">asin</button>
+        <button onclick="func('acos')" class="fn">acos</button>
+        <button onclick="func('atan')" class="fn">atan</button>
+
+        <!-- Baris 3 -->
+        <button onclick="func('log')" class="fn">log</button>
+        <button onclick="func('ln')" class="fn">ln</button>
+        <button onclick="power(2)">x²</button>
+        <button onclick="power(3)">x³</button>
+        <button onclick="append('**')">xʸ</button>
+        <button onclick="factorial()" class="fn">n!</button>
+
+        <!-- Baris 4 -->
+        <button onclick="sqrt()">√</button>
+        <button onclick="cbrt()">∛</button>
+        <button onclick="inverse()">1/x</button>
+        <button onclick="append('%')">%</button>
+        <button onclick="append('exp')">exp</button>
+        <button onclick="toggleDegRad()" class="fn" id="degRadBtn">DEG</button>
+
+        <!-- Baris 5 -->
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button onclick="append('/')">÷</button>
+        <button onclick="memory('M+')" class="fn">M+</button>
+        <button onclick="memory('MR')" class="fn">MR</button>
+
+        <!-- Baris 6 -->
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button onclick="append('*')">×</button>
+        <button onclick="memory('MC')" class="fn">MC</button>
+        <button onclick="memory('MS')" class="fn">MS</button>
+
+        <!-- Baris 7 -->
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button onclick="append('-')">−</button>
+        <button onclick="append('.')">.</button>
+        <button onclick="append('+')">+</button>
+
+        <!-- Baris 8 -->
+        <button onclick="append('0')" class="span-2">0</button>
+        <button onclick="calculate()" class="equal span-2">=</button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="history">
+      <h3>Riwayat</h3>
+      <ul id="historyList"></ul>
+    </div>
+  </div>
+
+  <script>
+    let display = document.getElementById("display");
+    let historyList = document.getElementById("historyList");
+    let isDeg = true;
+    let memoryStore = 0;
+
+    function append(value) {
+      if(value === 'pi') value = Math.PI;
+      if(value === 'e') value = Math.E;
+      display.value += value;
+    }
+
+    function clearDisplay() { display.value = ""; }
+    function backspace() { display.value = display.value.slice(0, -1); }
+
+    function calculate() {
+      try {
+        let result = eval(display.value);
+        addHistory(display.value, result);
+        display.value = result;
+      } catch {
+        display.value = "Error";
+      }
+    }
+
+    function addHistory(expr, result) {
+      let li = document.createElement("li");
+      li.textContent = expr + " = " + result;
+      historyList.prepend(li); // masuk ke atas
+    }
+
+    function sqrt() { display.value = Math.sqrt(eval(display.value)); }
+    function cbrt() { display.value = Math.cbrt(eval(display.value)); }
+    function power(n) { display.value = Math.pow(eval(display.value), n); }
+    function inverse() { display.value = 1 / eval(display.value); }
+    function factorial() {
+      let n = parseInt(display.value);
+      if(n < 0) return display.value = "Error";
+      let f = 1;
+      for(let i=1;i<=n;i++) f *= i;
+      display.value = f;
+    }
+
+    function func(type) {
+      let val = eval(display.value);
+      if(type === 'sin') display.value = Math.sin(isDeg ? val*Math.PI/180 : val);
+      if(type === 'cos') display.value = Math.cos(isDeg ? val*Math.PI/180 : val);
+      if(type === 'tan') display.value = Math.tan(isDeg ? val*Math.PI/180 : val);
+      if(type === 'asin') display.value = isDeg ? Math.asin(val)*180/Math.PI : Math.asin(val);
+      if(type === 'acos') display.value = isDeg ? Math.acos(val)*180/Math.PI : Math.acos(val);
+      if(type === 'atan') display.value = isDeg ? Math.atan(val)*180/Math.PI : Math.atan(val);
+      if(type === 'log') display.value = Math.log10(val);
+      if(type === 'ln') display.value = Math.log(val);
+    }
+
+    function toggleDegRad() {
+      isDeg = !isDeg;
+      document.getElementById("degRadBtn").innerText = isDeg ? "DEG" : "RAD";
+    }
+
+    function memory(action) {
+      let val = parseFloat(display.value);
+      if(action === "MS") memoryStore = val;
+      if(action === "M+") memoryStore += val;
+      if(action === "MC") memoryStore = 0;
+      if(action === "MR") display.value += memoryStore;
+    }
+  </script>
+</body>
+</html>
